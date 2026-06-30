@@ -1,0 +1,66 @@
+---
+import { SITE_TITLE } from '../consts';
+import { topLevelPages, featuredPages } from '../lib/pages';
+import HeaderLink from './HeaderLink.astro';
+import NavDropdown from './NavDropdown.astro';
+
+const stories = topLevelPages();
+const featured = featuredPages();
+---
+
+<header>
+	<nav>
+		<h2><a href="/">{SITE_TITLE}</a></h2>
+		<div class="internal-links">
+			<HeaderLink href="/">Home</HeaderLink>
+			<NavDropdown label="Featured" items={featured} />
+			<NavDropdown label="Stories" items={stories} />
+			<HeaderLink href="/category">Episodes</HeaderLink>
+			<HeaderLink href="/blog">All Episodes</HeaderLink>
+			<HeaderLink href="/storytelling">About</HeaderLink>
+		</div>
+		<!-- Social links removed. Add your own here (Mastodon / Bluesky / GitHub / etc.). -->
+		<div class="social-links"></div>
+	</nav>
+</header>
+<style>
+	header {
+		margin: 0;
+		padding: 0 1em;
+		background: rgb(var(--surface));
+		box-shadow: 0 2px 8px rgba(0, 0, 0, 40%);
+	}
+	h2 {
+		margin: 0;
+		font-size: 1em;
+	}
+
+	h2 a,
+	h2 a.active {
+		text-decoration: none;
+	}
+	nav {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+	}
+	nav a {
+		padding: 1em 0.5em;
+		color: var(--black);
+		border-bottom: 4px solid transparent;
+		text-decoration: none;
+	}
+	nav a.active {
+		text-decoration: none;
+		border-bottom-color: var(--accent);
+	}
+	.social-links,
+	.social-links a {
+		display: flex;
+	}
+	@media (max-width: 720px) {
+		.social-links {
+			display: none;
+		}
+	}
+</style>

@@ -1,0 +1,13 @@
+{
+  "name": "wp-export",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Extract WordPress posts/pages from a wp_posts SQL dump into Markdown, grouped by category.",
+  "scripts": {
+    "extract": "node extract.mjs"
+  },
+  "dependencies": {
+    "turndown": "^7.2.0"
+  }
+}

@@ -1,0 +1,45 @@
+---
+import { normUrl, topLevelPages } from '../lib/pages';
+import FormattedDate from './FormattedDate.astro';
+
+// The "games" = top-level pages, minus a few that aren't games.
+// Add URLs here as needed (no trailing slash).
+const EXCLUDE = new Set(['/contact-me', '/storytelling']);
+let games = topLevelPages().filter((g) => !EXCLUDE.has(normUrl(g.url)));
+
+// topLevelPages() is already most-recent-first; pin Something Wicked to the top.
+const wickedIdx = games.findIndex((g) => normUrl(g.url) === '/something-wicked');
+if (wickedIdx > -1) games.unshift(games.splice(wickedIdx, 1)[0]);
+---
+
+<ul class="games">
+	{
+		games.map((g) => (
+			<li>
+				<a href={g.url}>{g.title}</a>
+				{g.pubDate && (
+					<span class="date">
+						{' '}— <FormattedDate date={new Date(g.pubDate)} />
+					</span>
+				)}
+			</li>
+		))
+	}
+</ul>
+
+<style>
+	.games {
+		list-style: none;
+		padding: 0;
+	}
+	.games li {
+		margin-bottom: 0.4em;
+	}
+	.games a {
+		font-weight: 600;
+	}
+	.date {
+		color: rgb(var(--gray));
+		font-size: 0.9em;
+	}
+</style>

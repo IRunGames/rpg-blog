@@ -1,0 +1,126 @@
+---
+import type { PageItem } from '../lib/pages';
+
+// A keyboard-accessible, JS-free nav dropdown built on <details>/<summary>.
+// Items that are folders (have children) get a "›" and reveal a flyout
+// submenu on hover/focus.
+interface Props {
+	label: string;
+	items: PageItem[];
+}
+const { label, items } = Astro.props;
+---
+
+<details class="nav-dropdown">
+	<summary>{label}</summary>
+	<ul class="menu">
+		{
+			items.length === 0 ? (
+				<li class="empty">Nothing yet</li>
+			) : (
+				items.map((i) => {
+					const kids = i.children ?? [];
+					return (
+						<li class={kids.length > 0 ? 'has-children' : ''}>
+							<a href={i.url}>{i.title}</a>
+							{kids.length > 0 && (
+								<ul class="flyout">
+									{kids.map((c) => (
+										<li>
+											<a href={c.url}>{c.title}</a>
+										</li>
+									))}
+								</ul>
+							)}
+						</li>
+					);
+				})
+			)
+		}
+	</ul>
+</details>
+
+<style>
+	.nav-dropdown {
+		position: relative;
+		display: inline-block;
+	}
+	summary {
+		padding: 1em 0.5em;
+		cursor: pointer;
+		list-style: none;
+		color: var(--black);
+		border-bottom: 4px solid transparent;
+	}
+	summary::-webkit-details-marker {
+		display: none;
+	}
+	summary::after {
+		content: ' ▾';
+		font-size: 0.7em;
+	}
+	.nav-dropdown[open] summary {
+		border-bottom-color: var(--accent);
+	}
+	.menu {
+		position: absolute;
+		left: 0;
+		z-index: 10;
+		margin: 0;
+		padding: 0.5em 0;
+		min-width: 12em;
+		list-style: none;
+		background: rgb(var(--surface));
+		border-radius: 8px;
+		box-shadow: var(--box-shadow);
+	}
+	li {
+		margin: 0;
+		position: relative;
+	}
+	li a {
+		display: block;
+		padding: 0.4em 1em;
+		text-decoration: none;
+		color: var(--black);
+		border-bottom: none;
+		white-space: nowrap;
+	}
+	li a:hover {
+		background: rgba(var(--gray), 0.1);
+		color: rgb(var(--accent));
+	}
+	/* parent items get a caret nudged to the right edge */
+	.has-children > a {
+		padding-right: 2em;
+	}
+	.has-children > a::after {
+		content: '›';
+		position: absolute;
+		right: 0.8em;
+		font-size: 1.1em;
+		line-height: 1;
+	}
+	/* flyout submenu: opens to the right on hover/focus */
+	.flyout {
+		position: absolute;
+		left: 100%;
+		top: -0.5em;
+		margin: 0;
+		padding: 0.5em 0;
+		min-width: 12em;
+		list-style: none;
+		background: rgb(var(--surface));
+		border-radius: 8px;
+		box-shadow: var(--box-shadow);
+		display: none;
+	}
+	.has-children:hover > .flyout,
+	.has-children:focus-within > .flyout {
+		display: block;
+	}
+	.empty {
+		padding: 0.4em 1em;
+		color: rgb(var(--gray));
+	}
+</style>
